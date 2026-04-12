@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Setup - Update Box</title>
+    <style>
+        :root{--bg:#000000;--fg:#ffffff}
+        html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden!important;overscroll-behavior:none}
+        body{font-family:system-ui,-apple-system,sans-serif;background-color:var(--bg)!important;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:60px 60px;color:var(--fg)!important;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:background .3s,color .3s}
+        .corner{position:absolute;width:clamp(30px,8vw,80px);height:clamp(30px,8vw,80px);border:2px solid var(--fg);opacity:.15;transition:opacity .3s;pointer-events:none}
+        .corner-tl{top:40px;left:40px;border-right:none;border-bottom:none}
+        .corner-tr{top:40px;right:40px;border-left:none;border-bottom:none}
+        .corner-bl{bottom:40px;left:40px;border-right:none;border-top:none}
+        .corner-br{bottom:40px;right:40px;border-left:none;border-top:none}
+        @media(max-width:768px){.corner{opacity:.05;border-width:1px}.corner-tl{top:20px;left:20px}.corner-tr{top:20px;right:20px}.corner-bl{bottom:20px;left:20px}.corner-br{bottom:20px;right:20px}}
+        .step{display:none;width:85%;max-width:400px;z-index:10;padding:30px;border:1px solid rgba(255,255,255,.2);border-radius:16px;background:rgba(255,255,255,.02);backdrop-filter:blur(10px)}
+        .active{display:block;animation:fadeIn .5s}
+        button{padding:14px 24px;margin:10px 0;border:1px solid var(--fg);background:0 0;color:var(--fg);border-radius:8px;cursor:pointer;font-size:14px;width:100%;font-weight:700;transition:all .2s;text-transform:uppercase;letter-spacing:1px}
+        button:hover{background:var(--fg);color:var(--bg)}
+        button:active{transform:scale(.95)}
+        .btn-secondary{opacity:.6;border:1px dashed var(--fg)}
+        .btn-secondary:hover{opacity:1;background:0 0;border-color:var(--fg);color:var(--fg)}
+        h2{margin-top:0;margin-bottom:20px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+        p{margin-top:0;margin-bottom:30px;font-size:14px;opacity:.8;line-height:1.6}
+        strong{font-weight:700;opacity:1}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    </style>
+</head>
+<body>
+    <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
+    <div class="corner corner-bl"></div><div class="corner corner-br"></div>
+    <div id="step1" class="step active">
+        <h2>Update Box Setup</h2>
+        <p>Initialize your <strong>Unified Communication Hub</strong>. Set up your preferences to manage messages securely.</p>
+        <button onclick="next(2)">Start Setup</button>
+    </div>
+    <div id="step2" class="step">
+        <h2>Select Theme</h2>
+        <button onclick="setTheme('system')">System Default</button>
+        <button onclick="setTheme('dark')">Dark Theme</button>
+    </div>
+    <div id="step3" class="step">
+        <h2>Theme Applied</h2>
+        <p id="themeMsg"></p>
+        <button onclick="next(4)">Continue</button>
+        <button class="btn-secondary" onclick="next(2)">Change Theme</button>
+    </div>
+    <div id="step4" class="step">
+        <h2>Secure Inbox</h2>
+        <p>Enable <strong>Web Authentication</strong> to protect your messages using your device's <strong>screen lock</strong> or <strong>fingerprint</strong>.</p>
+        <button onclick="setLock(true)">Enable Protection</button>
+        <button onclick="setLock(false)">Skip Security</button>
+    </div>
+    <div id="step5" class="step">
+        <h2>Confirm Choice</h2>
+        <p id="lockMsg"></p>
+        <button onclick="confirmLock()">Complete Setup</button>
+        <button class="btn-secondary" onclick="next(4)">Change Option</button>
+    </div>
+    <script src="brain.js"></script>
+    <script>
+        let config={theme:'system',appLock:false},selectedLock=false;
+        function next(s){document.querySelectorAll('.step').forEach(e=>e.classList.remove('active'));document.getElementById('step'+s).classList.add('active');}
+        function setTheme(t){config.theme=t;brain.applyTheme();document.getElementById('themeMsg').innerHTML=`<strong>${t.toUpperCase()}</strong> theme set. You can modify this in settings.`;next(3);}
+        function setLock(e){selectedLock=e;document.getElementById('lockMsg').innerHTML=e?`Inbox protection will be <strong>ENABLED</strong>.`:`Inbox will remain <strong>UNSECURED</strong>.`;next(5);}
+        function confirmLock(){if(selectedLock){brain.saveSettings(config);window.location.href='applock.html';}else{config.appLock=false;brain.saveSettings(config);window.location.href='landing.html';}}
+    </script>
+</body>
+</html>

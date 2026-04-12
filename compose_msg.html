@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Compose Message</title>
+    <style>
+        .compose-container{width:100vw;max-width:480px;height:100vh;display:flex;flex-direction:column;border-right:1px solid rgba(255,255,255,.1);border-left:1px solid rgba(255,255,255,.1)}
+        .header-bar{display:flex;align-items:center;justify-content:space-between;padding:15px 20px;background:var(--bg);position:sticky;top:0;z-index:100;border-bottom:1px dashed rgba(255,255,255,.1)}
+        .back-btn{font-size:24px;cursor:pointer;font-weight:300;padding-right:20px}
+        .header-title{font-size:16px;font-weight:900;letter-spacing:1px;text-transform:uppercase;flex:1}
+        .send-btn{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;padding:8px 15px;background:var(--fg);color:var(--bg);border-radius:20px;border:none;transition:.2s}
+        .send-btn:active{transform:scale(.95)}
+        .compose-form{flex:1;display:flex;flex-direction:column;padding:10px 20px;overflow-y:auto}
+        .input-group{display:flex;align-items:center;border-bottom:1px solid rgba(255,255,255,.1);padding:15px 0}
+        .input-label{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--fg);width:80px;opacity:.8}
+        .compose-input{flex:1;background:0 0;border:none;color:var(--fg);font-size:15px;font-family:inherit}
+        .compose-input::placeholder{color:rgba(255,255,255,.3)}
+        .compose-textarea{flex:1;background:0 0;border:none;color:var(--fg);font-size:15px;font-family:inherit;resize:none;padding:20px 0;line-height:1.6;min-height:150px}
+        .compose-textarea::placeholder{color:rgba(255,255,255,.3)}
+        .toolbar{display:flex;align-items:center;padding:15px 20px;border-top:1px dashed rgba(255,255,255,.1);background:var(--bg);position:sticky;bottom:0;z-index:100}
+        .attach-btn{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;cursor:pointer;color:var(--fg);opacity:.8;transition:.2s}
+        .attach-btn:active{transform:scale(.95);opacity:1}
+        .attach-icon{width:20px;height:20px;border:1px solid var(--fg);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:300}
+        .file-list{display:flex;flex-direction:column;gap:5px;padding-bottom:10px}
+        .file-item{font-size:11px;padding:6px 12px;border:1px dashed rgba(255,255,255,.3);border-radius:4px;display:inline-block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;opacity:.8}
+        input[type="file"]{display:none}
+    </style>
+</head>
+<body>
+    <div class="compose-container">
+        <div class="header-bar">
+            <div class="back-btn" onclick="window.history.back()">←</div>
+            <div class="header-title">Compose</div>
+            <button class="send-btn" onclick="sendMessage()">Send</button>
+        </div>
+        <div class="compose-form">
+            <div class="input-group">
+                <span class="input-label">From</span>
+                <input type="text" class="compose-input" id="msgFrom" value="Current User [Infinity ID]" readonly>
+            </div>
+            <div class="input-group">
+                <span class="input-label">To</span>
+                <input type="text" class="compose-input" id="msgTo" placeholder="Recipient ID or Address">
+            </div>
+            <div class="input-group">
+                <span class="input-label">Subject</span>
+                <input type="text" class="compose-input" id="msgSubject" placeholder="Message Subject">
+            </div>
+            <textarea class="compose-textarea" id="msgBody" placeholder="Type your message here..."></textarea>
+            <div class="file-list" id="fileList"></div>
+        </div>
+        <div class="toolbar">
+            <label class="attach-btn">
+                <div class="attach-icon">+</div> Attach Files
+                <input type="file" id="fileInput" multiple>
+            </label>
+        </div>
+    </div>
+    <script src="brain.js"></script>
+    <script>
+        document.getElementById('fileInput').addEventListener('change', function() {
+            const l = document.getElementById('fileList');
+            l.innerHTML = '';
+            Array.from(this.files).forEach(f => {
+                const e = document.createElement('div');
+                e.className = 'file-item';
+                e.textContent = f.name;
+                l.appendChild(e);
+            });
+        });
+        function sendMessage() {
+            const t = document.getElementById('msgTo').value.trim();
+            const b = document.getElementById('msgBody').value.trim();
+            const f = document.getElementById('fileInput').files.length;
+            if(!t || (!b && f === 0)) {
+                alert('ERROR', 'Recipient and Message body/attachment cannot be empty.');
+                return;
+            }
+            alert('TRANSMISSION SUCCESS', 'Data securely transmitted through the Infinity Network.');
+            setTimeout(() => { window.location.href = 'home.html'; }, 1500);
+        }
+    </script>
+</body>
+</html>

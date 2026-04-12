@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Update Box - System Boot</title>
+    <style>
+        :root{--bg:#000000;--fg:#ffffff}
+        html,body{width:100vw;height:100dvh;margin:0;padding:0;overflow:hidden!important;overscroll-behavior:none}
+        body{background-color:var(--bg);background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:60px 60px;color:var(--fg);font-family:system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;justify-content:center;align-items:center}
+        .corner{position:absolute;width:clamp(30px,8vw,80px);height:clamp(30px,8vw,80px);border:2px solid var(--fg);opacity:.15;transition:opacity .3s;pointer-events:none}
+        .corner-tl{top:40px;left:40px;border-right:none;border-bottom:none}
+        .corner-tr{top:40px;right:40px;border-left:none;border-bottom:none}
+        .corner-bl{bottom:40px;left:40px;border-right:none;border-top:none}
+        .corner-br{bottom:40px;right:40px;border-left:none;border-top:none}
+        
+        /* New Letterbox Animation */
+        .loader-wrapper{position:relative;width:80px;height:100px;margin-bottom: clamp(40px,8vmin,80px);display:flex;justify-content:center;align-items:flex-end}
+        
+        .envelope-body{position:absolute;bottom:0;width:80px;height:50px;background:var(--bg);border:2px solid var(--fg);box-sizing:border-box;z-index:2}
+        .envelope-body::before{content:'';position:absolute;top:0;left:0;width:0;height:0;border-style:solid;border-width:24px 38px 0 38px;border-color:rgba(255,255,255,0.1) transparent transparent transparent}
+        
+        .envelope-flap{position:absolute;top:50px;left:0;width:0;height:0;border-style:solid;border-width:25px 40px 0 40px;border-color:var(--fg) transparent transparent transparent;transform-origin:top;transform:rotateX(0deg);z-index:3;animation:flapOpen 1s ease-out forwards;animation-delay:0.5s}
+        
+        .letter-paper{position:absolute;bottom:5px;left:10px;width:60px;height:40px;background:var(--fg);border:1px solid var(--bg);display:flex;flex-direction:column;gap:4px;padding:6px;box-sizing:border-box;z-index:1;animation:letterEmerge 1s ease-in-out forwards;animation-delay:1.2s}
+        .letter-line{height:2px;background:var(--bg);width:100%;opacity:0;animation:fadeIn 0.2s forwards}
+        .letter-line:nth-child(1){animation-delay:1.8s}
+        .letter-line:nth-child(2){animation-delay:2.0s;width:80%}
+        .letter-line:nth-child(3){animation-delay:2.2s;width:90%}
+
+        @keyframes flapOpen{0%{transform:rotateX(0deg);border-color:var(--fg) transparent transparent transparent;border-width:25px 40px 0 40px}50%{border-color:var(--fg) transparent transparent transparent}100%{transform:rotateX(180deg);border-color:transparent transparent rgba(255,255,255,0.4) transparent;border-width:0 40px 25px 40px;top:25px}}
+        @keyframes letterEmerge{0%{bottom:5px;height:40px}100%{bottom:55px;height:40px}}
+        @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+        
+        .brand-name{font-size:clamp(18px,4vmin,50px);font-weight:700;letter-spacing:clamp(5px,1.2vmin,18px);text-transform:uppercase;margin-bottom:clamp(15px,3vmin,30px);animation:fadeInBrand 1s ease-in-out;text-align:center}
+        .status-text{font-size:clamp(11px,2vmin,24px);font-weight:700;opacity:.5;letter-spacing:clamp(3px,1vmin,10px);text-transform:uppercase;animation:blink 1.2s infinite alternate;text-align:center}
+        
+        @keyframes blink{0%{opacity:.2}100%{opacity:.8}}
+        @keyframes fadeInBrand{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+        @media(max-width:768px){.corner{opacity:.05;border-width:1px}.corner-tl{top:20px;left:20px}.corner-tr{top:20px;right:20px}.corner-bl{bottom:20px;left:20px}.corner-br{bottom:20px;right:20px}}
+        @media(max-width:320px){.corner{display:none}}
+    </style>
+</head>
+<body>
+    <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
+    <div class="corner corner-bl"></div><div class="corner corner-br"></div>
+    
+    <div class="loader-wrapper">
+        <div class="envelope-flap"></div>
+        <div class="envelope-body"></div>
+        <div class="letter-paper">
+            <div class="letter-line"></div>
+            <div class="letter-line"></div>
+            <div class="letter-line"></div>
+        </div>
+    </div>
+    
+    <div class="brand-name">Update Box</div>
+    <div class="status-text">READING DATA</div>
+    <script src="brain.js"></script>
+    <script>
+        setTimeout(()=>window.location.href=brain.settings&&Object.keys(brain.settings).length>0?'home.html':'setup.html',3200);
+    </script>
+</body>
+</html>

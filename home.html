@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Update Box</title>
+    <style>
+        .home-container{width:100vw;max-width:480px;height:100vh;display:flex;flex-direction:column;border-right:1px solid rgba(255,255,255,.1);border-left:1px solid rgba(255,255,255,.1)}
+        .header-bar{display:flex;align-items:center;justify-content:space-between;padding:15px 20px;background:var(--bg);position:sticky;top:0;z-index:100;border-bottom:1px dashed rgba(255,255,255,.1)}
+        .header-title{font-size:18px;font-weight:900;letter-spacing:2px;text-transform:uppercase}
+        .profile-icon{width:35px;height:35px;border-radius:50%;background:var(--fg);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;cursor:pointer;transition:transform .2s}
+        .profile-icon:active{transform:scale(.9)}
+        .filter-tabs{display:flex;gap:10px;padding:15px 20px;border-bottom:1px solid rgba(255,255,255,.05)}
+        .filter-btn{flex:1;padding:10px;background:0 0;border:1px dashed rgba(255,255,255,.3);color:var(--fg);border-radius:8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;cursor:pointer;transition:.2s}
+        .filter-btn.active{background:var(--fg);color:var(--bg);border-style:solid}
+        .filter-btn:active{transform:scale(.95)}
+        .unified-inbox{flex:1;overflow-y:auto;padding:0;display:flex;flex-direction:column}
+        .inbox-item{display:flex;align-items:center;gap:15px;padding:15px 20px;border-bottom:1px solid rgba(255,255,255,.05);cursor:pointer;transition:background .2s}
+        .inbox-item:active{background:rgba(255,255,255,.1)}
+        .avatar{width:45px;height:45px;border-radius:50%;border:1px dashed rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
+        .avatar.official{background:var(--fg);color:var(--bg);border-style:solid}
+        .content-area{flex:1;display:flex;flex-direction:column;gap:4px;overflow:hidden}
+        .item-row{display:flex;justify-content:space-between;align-items:center}
+        .sender{font-size:14px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+        .timestamp{font-size:11px;opacity:.7}
+        .preview-content{font-size:13px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .badge{font-size:9px;border:1px solid var(--fg);padding:2px 4px;margin-left:6px;font-weight:700}
+        .fab-compose{position:fixed;bottom:25px;right:20px;width:55px;height:55px;border-radius:50%;background:var(--fg);color:var(--bg);display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 4px 10px rgba(0,0,0,.5);border:none;cursor:pointer;font-weight:300;z-index:100}
+    </style>
+</head>
+<body>
+    <div class="home-container">
+        <div class="header-bar">
+            <div class="header-title">Update Box</div>
+            <div class="profile-icon" onclick="window.location.href='settings.html'">A</div>
+        </div>
+        <div class="filter-tabs">
+            <button class="filter-btn active" onclick="applyFilter('all', this)">All</button>
+            <button class="filter-btn" onclick="applyFilter('sms', this)">SMS</button>
+            <button class="filter-btn" onclick="applyFilter('mail', this)">Mail</button>
+        </div>
+        <div class="unified-inbox">
+            <div class="inbox-item" data-type="mail" onclick="openMessage('purpose')">
+                <div class="avatar official">I</div>
+                <div class="content-area">
+                    <div class="item-row">
+                        <span class="sender">Infinity Core <span class="badge">OFFICIAL</span></span>
+                        <span class="timestamp">Today</span>
+                    </div>
+                    <div class="preview-content">Welcome to the Unified Communication Hub. The purpose of this system...</div>
+                </div>
+            </div>
+            <div class="inbox-item" data-type="sms" onclick="openMessage('details')">
+                <div class="avatar">S</div>
+                <div class="content-area">
+                    <div class="item-row">
+                        <span class="sender">System Architecture</span>
+                        <span class="timestamp">Today</span>
+                    </div>
+                    <div class="preview-content">Explore the capabilities of your new hub. Key features and security details inside.</div>
+                </div>
+            </div>
+        </div>
+        <button class="fab-compose" onclick="composeMessage()">+</button>
+    </div>
+    <script src="brain.js"></script>
+    <script>
+        function applyFilter(t, b) {
+            document.querySelectorAll('.filter-btn').forEach(el => el.classList.remove('active'));
+            b.classList.add('active');
+            document.querySelectorAll('.inbox-item').forEach(el => {
+                el.style.display = (t === 'all' || el.dataset.type === t) ? 'flex' : 'none';
+            });
+        }
+        function composeMessage() { window.location.href = 'compose_msg.html'; }
+        function openMessage(id) {
+            localStorage.setItem('inf_msg_id', id);
+            window.location.href = 'message_view.html';
+        }
+    </script>
+</body>
+</html>

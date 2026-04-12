@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Settings - Update Box</title>
+    <style>
+        :root{--bg:#000000;--fg:#ffffff}
+        html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden!important;overscroll-behavior:none}
+        body{background-color:var(--bg)!important;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:60px 60px;color:var(--fg)!important;display:flex;justify-content:center;align-items:center;font-family:system-ui,-apple-system,sans-serif}
+        .corner{position:absolute;width:clamp(30px,8vw,80px);height:clamp(30px,8vw,80px);border:2px solid var(--fg);opacity:.15;transition:opacity .3s;pointer-events:none}
+        .corner-tl{top:40px;left:40px;border-right:none;border-bottom:none}
+        .corner-tr{top:40px;right:40px;border-left:none;border-bottom:none}
+        .corner-bl{bottom:40px;left:40px;border-right:none;border-top:none}
+        .corner-br{bottom:40px;right:40px;border-left:none;border-top:none}
+        .top-left{position:absolute;top:clamp(15px,4vw,30px);left:clamp(15px,4vw,30px);cursor:pointer;opacity:.6;transition:opacity .3s;color:inherit;display:flex;align-items:center;justify-content:center;text-decoration:none;z-index:10}
+        .top-left:hover{opacity:1}
+        .top-left svg{width:clamp(20px,6vw,26px);height:clamp(20px,6vw,26px);fill:currentColor}
+        .container{width:90%;max-width:500px;max-height:80vh;overflow-y:auto;animation:fadeIn .5s;text-align:left;padding:20px;box-sizing:border-box;z-index:10;border:1px solid rgba(255,255,255,.2);border-radius:16px;background:rgba(255,255,255,.02);backdrop-filter:blur(10px);pointer-events:auto}
+        .container::-webkit-scrollbar{display:none}
+        h2{font-weight:700;margin-top:0;margin-bottom:clamp(20px,5vw,30px);text-align:center;font-size:clamp(20px,6vw,28px);text-transform:uppercase;letter-spacing:1px}
+        .setting-group{margin-bottom:clamp(25px,6vw,35px)}
+        .setting-group h3{font-size:clamp(13px,4vw,16px);font-weight:700;margin-top:0;margin-bottom:15px;opacity:.9;letter-spacing:.5px;text-transform:uppercase}
+        .btn-group{display:flex;flex-direction:column;gap:clamp(8px,2vw,12px)}
+        button{padding:clamp(12px,3.5vw,16px);border:1px dashed rgba(255,255,255,.4);background:rgba(0,0,0,.3);color:inherit;border-radius:8px;cursor:pointer;font-size:clamp(13px,3.5vw,15px);font-weight:700;transition:all .3s ease;display:flex;justify-content:center;align-items:center;text-transform:uppercase;letter-spacing:1px}
+        button:hover{background:rgba(255,255,255,.1);border-style:solid;border-color:var(--fg)}
+        button:active{transform:scale(.96)}
+        button.active{background:var(--fg);color:var(--bg);font-weight:700;border-style:solid;border-color:var(--fg)}
+        strong{font-weight:700}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+        @media(max-width:768px){.corner{opacity:.05;border-width:1px}.corner-tl{top:20px;left:20px}.corner-tr{top:20px;right:20px}.corner-bl{bottom:20px;left:20px}.corner-br{bottom:20px;right:20px}.container{border:none;background:0 0;backdrop-filter:none;padding:0}button{border-style:solid;border-color:rgba(255,255,255,.4);background:0 0}button.active{border-color:var(--fg)}}
+    </style>
+</head>
+<body>
+    <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
+    <div class="corner corner-bl"></div><div class="corner corner-br"></div>
+    <a href="landing.html" class="top-left"><svg viewBox="0 0 24 24"><path d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"/></svg></a>
+    <div class="container">
+        <h2><strong>Settings</strong></h2>
+        <div class="setting-group">
+            <h3><strong>Theme Preferences</strong></h3>
+            <div class="btn-group" id="theme-group">
+                <button id="btn-system" data-label="System Default" onclick="changeTheme('system')">System Default</button>
+                <button id="btn-dark" data-label="Dark Theme" onclick="changeTheme('dark')">Dark Theme</button>
+            </div>
+        </div>
+        <div class="setting-group">
+            <h3><strong>Security Matrix</strong></h3>
+            <div class="btn-group">
+                <button id="btn-lock" onclick="toggleLock()">App Lock: Off</button>
+            </div>
+        </div>
+    </div>
+    <script src="brain.js"></script>
+    <script>
+        function updateUI(){
+            const s=brain.settings||{};
+            document.querySelectorAll('#theme-group button').forEach(b=>{b.classList.remove('active');b.innerText=b.getAttribute('data-label');});
+            const t=s.theme||'system';const tb=document.getElementById('btn-'+t);
+            if(tb){tb.classList.add('active');tb.innerText='✔  '+tb.getAttribute('data-label');}
+            const lb=document.getElementById('btn-lock');
+            if(s.appLock){lb.innerText='✔  Inbox Lock: On';lb.classList.add('active');}else{lb.innerText='Inbox Lock: Off';lb.classList.remove('active');}
+        }
+        function changeTheme(t){brain.saveSettings({theme:t});updateUI();}
+        async function toggleLock(){
+            if((brain.settings||{}).appLock){brain.saveSettings({appLock:false});updateUI();}
+            else{const s=await brain.setupAuth();if(s){brain.saveSettings({appLock:true});updateUI();}else{alert('ACCESS DENIED','Biometric setup failed.');}}
+        }
+        updateUI();
+    </script>
+</body>
+</html>

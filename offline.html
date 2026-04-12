@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Infinity - Network Offline</title>
+    <style>
+        :root{--bg:#000000;--fg:#ffffff}
+        html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden!important;overscroll-behavior:none}
+        body{background-color:var(--bg)!important;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:60px 60px;color:var(--fg)!important;font-family:system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center}
+        .corner{position:absolute;width:clamp(30px,8vw,80px);height:clamp(30px,8vw,80px);border:2px solid var(--fg);opacity:.15;transition:opacity .3s;pointer-events:none}
+        .corner-tl{top:40px;left:40px;border-right:none;border-bottom:none}
+        .corner-tr{top:40px;right:40px;border-left:none;border-bottom:none}
+        .corner-bl{bottom:40px;left:40px;border-right:none;border-top:none}
+        .corner-br{bottom:40px;right:40px;border-left:none;border-top:none}
+        @media(max-width:768px){.corner{opacity:.05;border-width:1px}.corner-tl{top:20px;left:20px}.corner-tr{top:20px;right:20px}.corner-bl{bottom:20px;left:20px}.corner-br{bottom:20px;right:20px}}
+        #mainMenu,#statsMenu{display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;animation:fadeIn .4s;z-index:10}
+        #statsMenu{display:none}
+        .offline-icon{margin-bottom:20px;opacity:.8;animation:pulse 2s infinite}
+        .offline-icon svg{width:64px;height:64px;fill:var(--fg)}
+        .offline-text{font-size:24px;font-weight:700;margin-bottom:10px;text-transform:uppercase;letter-spacing:2px;color:var(--fg)}
+        .sub-text{font-size:11px;opacity:.6;margin-bottom:40px;letter-spacing:1px;text-transform:uppercase;max-width:250px;line-height:1.5}
+        .btn-main{width:90%;max-width:260px;padding:16px;background:var(--fg);color:var(--bg);border:none;border-radius:12px;cursor:pointer;font-size:14px;font-weight:700;margin-bottom:15px;transition:all .3s ease;text-transform:uppercase;letter-spacing:2px}
+        .btn-main:active{transform:scale(.95)}
+        .btn-alt{width:90%;max-width:260px;padding:14px;background:0 0;color:var(--fg);border:1px solid var(--fg);border-radius:12px;cursor:pointer;font-size:12px;font-weight:700;transition:all .2s;text-transform:uppercase;letter-spacing:2px;opacity:.8;margin-bottom:15px;backdrop-filter:blur(5px)}
+        .btn-alt:hover{background:var(--fg);color:var(--bg)}
+        .btn-alt:active{transform:scale(.95)}
+        .state-checking{background:0 0!important;border:1px dashed var(--fg)!important;color:var(--fg)!important}
+        .state-online{background:var(--fg)!important;color:var(--bg)!important}
+        .state-offline{background:0 0!important;border:1px solid var(--fg)!important;color:var(--fg)!important}
+        .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:90%;max-width:300px;margin-bottom:15px}
+        .stat-card{border:1px dashed rgba(255,255,255,.3);padding:15px 5px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;backdrop-filter:blur(5px)}
+        .stat-card.highlight{grid-column:span 2;border-color:var(--fg);border-style:solid;background:rgba(255,255,255,.1);padding:20px 5px}
+        .stat-val{font-size:28px;font-weight:700;margin-bottom:5px}
+        .stat-lbl{font-size:9px;opacity:.5;text-transform:uppercase;letter-spacing:1px}
+        .history-container{width:90%;max-width:300px;max-height:120px;overflow-y:auto;border:1px dashed rgba(255,255,255,.3);border-radius:12px;margin-bottom:25px;padding:10px;box-sizing:border-box;backdrop-filter:blur(5px)}
+        .history-container::-webkit-scrollbar{width:4px}
+        .history-container::-webkit-scrollbar-thumb{background:rgba(255,255,255,.3);border-radius:4px}
+        .history-item{display:flex;justify-content:space-between;font-size:11px;font-weight:700;padding:10px;border-bottom:1px solid rgba(255,255,255,.1);letter-spacing:1px}
+        .history-item:last-child{border-bottom:none}
+        .history-item span:first-child{opacity:.6}
+        #fullScreenGame{display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:var(--bg);z-index:1000;flex-direction:column}
+        .game-top-bar{position:absolute;top:20px;left:20px;right:20px;display:flex;justify-content:space-between;z-index:1001;pointer-events:none}
+        .score-display{font-size:14px;font-weight:700;letter-spacing:2px}
+        .exit-btn{pointer-events:auto;background:0 0;border:1px solid var(--fg);color:var(--fg);padding:8px 20px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase;cursor:pointer;transition:transform .2s}
+        .exit-btn:active{transform:scale(.9)}
+        #gameCanvas{flex:1;width:100%;height:100%;object-fit:contain;display:block;touch-action:none;cursor:pointer}
+        .game-msg-overlay{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none;transition:opacity .3s;opacity:0;text-align:center}
+        .game-msg-overlay.show{opacity:1}
+        .msg-title{font-size:24px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;text-shadow:0 0 10px rgba(0,0,0,.8)}
+        .msg-sub{font-size:12px;opacity:.7;letter-spacing:1px;text-transform:uppercase}
+        @keyframes pulse{0%,100%{opacity:.5;transform:scale(.95)}50%{opacity:1;transform:scale(1)}}
+        @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    </style>
+</head>
+<body>
+    <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
+    <div class="corner corner-bl"></div><div class="corner corner-br"></div>
+    <div id="mainMenu">
+        <div class="offline-icon"><svg viewBox="0 0 24 24"><path d="M21,16.5C21,16.88 20.79,17.21 20.47,17.38L12.57,21.82C12.41,21.94 12.21,22 12,22C11.79,22 11.59,21.94 11.43,21.82L3.53,17.38C3.21,17.21 3,16.88 3,16.5V7.5C3,7.12 3.21,6.79 3.53,6.62L11.43,2.18C11.59,2.06 11.79,2 12,2C12.21,2 12.41,2.06 12.57,2.18L20.47,6.62C20.79,6.79 21,7.12 21,7.5V16.5M12,4.15L5,8.09V15.91L12,19.85L19,15.91V8.09L12,4.15M12,10.5C11.17,10.5 10.5,11.17 10.5,12C10.5,12.83 11.17,13.5 12,13.5C12.83,13.5 13.5,12.83 13.5,12C13.5,11.17 12.83,10.5 12,10.5M16.5,12C16.5,14.48 14.48,16.5 12,16.5C9.52,16.5 7.5,14.48 7.5,12C7.5,9.52 9.52,7.5 12,7.5C14.48,7.5 16.5,9.52 16.5,12Z"/></svg></div>
+        <div class="offline-text">Connection Lost</div>
+        <div class="sub-text">Server link broken. Please verify your network status.</div>
+        <button class="btn-main" id="btnCheck" onclick="checkConnection()">Check Connection</button>
+        <button class="btn-alt" onclick="openStats()">Play Game</button>
+    </div>
+    <div id="statsMenu">
+        <div class="offline-text" style="margin-bottom:20px;font-size:18px;color:var(--fg)">Gravity Node</div>
+        <div class="stats-grid">
+            <div class="stat-card highlight"><div class="stat-val" id="valHigh">0</div><div class="stat-lbl">High Score</div></div>
+            <div class="stat-card"><div class="stat-val" id="valPlayed">0</div><div class="stat-lbl">Total Played</div></div>
+            <div class="stat-card"><div class="stat-val" id="valLast">0</div><div class="stat-lbl">Last Score</div></div>
+        </div>
+        <div class="history-container" id="historyList"></div>
+        <button class="btn-main" onclick="startFullscreenGame()">Start Game</button>
+        <button class="btn-alt" onclick="closeStats()">Back to Menu</button>
+    </div>
+    <div id="fullScreenGame">
+        <div class="game-top-bar"><div class="score-display" id="liveScore">SCORE: 0</div><button class="exit-btn" onclick="exitGame()">Exit</button></div>
+        <div class="game-msg-overlay" id="gameMsgOverlay"><div class="msg-title" id="msgTitle">TAP TO START</div><div class="msg-sub" id="msgSub">TAP TO FLIP GRAVITY</div></div>
+        <canvas id="gameCanvas" width="800" height="400"></canvas>
+    </div>
+    <script src="brain.js"></script>
+    <script>
+        let highScore=parseInt(localStorage.getItem('inf_g2_highscore'))||0,totalPlayed=parseInt(localStorage.getItem('inf_g2_played'))||0,lastScore=parseInt(localStorage.getItem('inf_g2_lastscore'))||0,matchHistory=JSON.parse(localStorage.getItem('inf_g2_history'))||[];
+        function checkConnection(){
+            const b=document.getElementById('btnCheck');b.classList.add('state-checking');b.innerText='CHECKING...';
+            setTimeout(()=>{
+                b.classList.remove('state-checking');
+                if(navigator.onLine){b.classList.add('state-online');b.innerText='ONLINE - REDIRECTING';setTimeout(()=>window.location.href='landing.html',800);}
+                else{b.classList.add('state-offline');b.innerText='STILL OFFLINE';setTimeout(()=>{b.classList.remove('state-offline');b.innerText='CHECK CONNECTION';},2000);}
+            },1500);
+        }
+        function updateStatsUI(){
+            document.getElementById('valHigh').innerText=highScore;document.getElementById('valPlayed').innerText=totalPlayed;document.getElementById('valLast').innerText=lastScore;
+            const h=document.getElementById('historyList');h.innerHTML='';
+            if(matchHistory.length===0)h.innerHTML='<div style="opacity:0.4;font-size:10px;padding:20px 0">NO MATCH HISTORY</div>';
+            else [...matchHistory].reverse().forEach((s,i)=>{h.innerHTML+=`<div class="history-item"><span>MATCH ${matchHistory.length-i}</span><span style="color:var(--fg)">SCORE: ${s}</span></div>`;});
+        }
+        function openStats(){updateStatsUI();document.getElementById('mainMenu').style.display='none';document.getElementById('statsMenu').style.display='flex';}
+        function closeStats(){document.getElementById('statsMenu').style.display='none';document.getElementById('mainMenu').style.display='flex';}
+        const fsg=document.getElementById('fullScreenGame'),cvs=document.getElementById('gameCanvas'),ctx=cvs.getContext('2d'),ls=document.getElementById('liveScore'),ov=document.getElementById('gameMsgOverlay'),mt=document.getElementById('msgTitle'),ms=document.getElementById('msgSub');
+        let lId,isP=false,gHS=false,py=300,vY=0,g=1.2,obs=[],score=0,speed=6,frames=0;
+        function startFullscreenGame(){
+            document.getElementById('statsMenu').style.display='none';fsg.style.display='flex';resetGameState();
+            ov.classList.add('show');mt.innerText="TAP TO START";ms.innerText="TAP TO FLIP GRAVITY";mt.style.color='var(--fg)';drawStatic();
+        }
+        function exitGame(){cancelAnimationFrame(lId);fsg.style.display='none';document.getElementById('statsMenu').style.display='flex';updateStatsUI();}
+        function resetGameState(){py=300;vY=0;g=1.2;obs=[];score=0;speed=6;frames=0;ls.innerText='SCORE: 0';gHS=false;isP=false;}
+        function saveGameData(){
+            totalPlayed++;lastScore=score;if(score>highScore)highScore=score;matchHistory.push(score);
+            localStorage.setItem('inf_g2_highscore',highScore);localStorage.setItem('inf_g2_played',totalPlayed);localStorage.setItem('inf_g2_lastscore',lastScore);localStorage.setItem('inf_g2_history',JSON.stringify(matchHistory));
+        }
+        function handleInput(e){
+            if(e.target.tagName==='BUTTON')return;e.preventDefault();
+            if(!gHS||!isP){if(gHS&&!isP)resetGameState();gHS=true;isP=true;ov.classList.remove('show');loop();}
+            else if(isP){g=-g;vY=0;}
+        }
+        cvs.addEventListener('mousedown',handleInput);cvs.addEventListener('touchstart',handleInput,{passive:false});
+        function drawStatic(){ctx.clearRect(0,0,cvs.width,cvs.height);ctx.fillStyle='#ffffff';ctx.fillRect(0,60,800,2);ctx.fillRect(0,340,800,2);ctx.fillRect(80,300,40,40);}
+        function loop(){
+            if(!isP)return;ctx.clearRect(0,0,cvs.width,cvs.height);
+            vY+=g*0.8;py+=vY;
+            if(py>=300){py=300;vY=0;}if(py<=62){py=62;vY=0;}
+            frames++;if(frames%Math.max(30,80-Math.floor(speed*2))===0)obs.push({x:800,top:Math.random()>.5,p:false});
+            ctx.fillStyle='#ffffff';ctx.fillRect(0,60,800,2);ctx.fillRect(0,340,800,2);ctx.fillRect(80,py,40,40);
+            for(let i=0;i<obs.length;i++){
+                let o=obs[i];o.x-=speed;let oy=o.top?62:260;ctx.fillRect(o.x,oy,40,80);
+                if(o.x<120&&o.x+40>80&&py<oy+80&&py+40>oy){isP=false;saveGameData();ov.classList.add('show');mt.innerText="CRASHED!";mt.style.color='#ffffff';ms.innerText="TAP TO RESTART";}
+                if(!o.p&&o.x<80){o.p=true;score++;speed+=0.05;ls.innerText='SCORE: '+score;}
+            }
+            obs=obs.filter(o=>o.x>-50);
+            if(isP)lId=requestAnimationFrame(loop);
+        }
+    </script>
+</body>
+</html>

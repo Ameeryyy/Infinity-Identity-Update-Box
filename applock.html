@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>App Lock - Update Box</title>
+    <style>
+        :root{--bg:#000000;--fg:#ffffff}
+        html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden!important;overscroll-behavior:none}
+        body{background-color:var(--bg)!important;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:60px 60px;color:var(--fg)!important;font-family:system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;text-align:center}
+        .corner{position:absolute;width:clamp(30px,8vw,80px);height:clamp(30px,8vw,80px);border:2px solid var(--fg);opacity:.15;transition:opacity .3s;pointer-events:none}
+        .corner-tl{top:40px;left:40px;border-right:none;border-bottom:none}
+        .corner-tr{top:40px;right:40px;border-left:none;border-bottom:none}
+        .corner-bl{bottom:40px;left:40px;border-right:none;border-top:none}
+        .corner-br{bottom:40px;right:40px;border-left:none;border-top:none}
+        @media(max-width:768px){.corner{opacity:.05;border-width:1px}.corner-tl{top:20px;left:20px}.corner-tr{top:20px;right:20px}.corner-bl{bottom:20px;left:20px}.corner-br{bottom:20px;right:20px}}
+        .container{width:85%;max-width:400px;animation:fadeIn .5s;z-index:10;padding:30px;border:1px solid rgba(255,255,255,.2);border-radius:16px;background:rgba(255,255,255,.02);backdrop-filter:blur(10px)}
+        button{padding:12px 24px;margin-top:10px;border:1px solid var(--fg);background:0 0;color:var(--fg);border-radius:8px;cursor:pointer;font-size:14px;width:100%;font-weight:700;transition:all .2s;text-transform:uppercase;letter-spacing:1px}
+        button:hover{background:var(--fg);color:var(--bg)}
+        button:active{transform:scale(.95)}
+        h2{margin-top:0;margin-bottom:20px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+        p{margin-top:0;margin-bottom:30px;font-size:14px;opacity:.8;line-height:1.6}
+        strong{font-weight:700;opacity:1}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    </style>
+</head>
+<body>
+    <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
+    <div class="corner corner-bl"></div><div class="corner corner-br"></div>
+    <div class="container" id="lockContainer">
+        <h2>Secure Inbox</h2>
+        <p>Verify your identity using your device's <strong>biometrics</strong> or <strong>screen lock</strong> to access messages.</p>
+        <button onclick="enableLock()">Authenticate</button>
+    </div>
+    <script src="brain.js"></script>
+    <script>
+        async function enableLock(){
+            const s=await brain.setupAuth();
+            if(s){
+                const f=!brain.settings||!brain.settings.setupComplete;
+                brain.saveSettings({appLock:true,setupComplete:true});
+                localStorage.removeItem('inf_needs_lock');
+                if(f){
+                    const c=document.getElementById('lockContainer');
+                    c.style.animation='none';
+                    c.innerHTML=`<h2>Identity Verified</h2><p>Your <strong>Update Box</strong> is now secure.</p><button onclick="window.location.href='landing.html'">Open Inbox</button>`;
+                    setTimeout(()=>c.style.animation='fadeIn 0.5s',10);
+                }else{
+                    window.location.href=localStorage.getItem('inf_lock_return')||'landing.html';
+                    localStorage.removeItem('inf_lock_return');
+                }
+            }else{
+                alert('ACCESS DENIED','Identity verification failed. Please try again.');
+            }
+        }
+    </script>
+</body>
+</html>
